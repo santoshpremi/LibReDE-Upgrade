@@ -1,0 +1,20 @@
+{
+    "java.project.referencedLibraries": [
+        "**/lib/**/*.jar"
+    ],
+    "java.import.maven.enabled": true,
+    "java.configuration.maven.userSettings": null,
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.import.exclusions": [],
+    "java.project.sourcePaths": [
+        "tools.descartes.librede.linalg/src",
+        "tools.descartes.librede.model/src",
+        "tools.descartes.librede.estimation/src",
+        "tools.descartes.librede.bayesplusplus.java/src",
+        "tools.descartes.librede.estimation.testutil/src",
+        "tools.descartes.librede.bayesplusplus.java.tests/src"
+    ],
+    "java.project.outputPath": "bin",
+    "java.configuration.runtimes": []
+}

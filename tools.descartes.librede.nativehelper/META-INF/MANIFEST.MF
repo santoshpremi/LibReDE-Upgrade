@@ -3,9 +3,13 @@ Bundle-ManifestVersion: 2
 Bundle-Name: Redeem Native Helper
 Bundle-SymbolicName: tools.descartes.librede.nativehelper
 Bundle-Version: 1.1.0.qualifier
-Bundle-RequiredExecutionEnvironment: JavaSE-1.7
-Export-Package: tools.descartes.librede.nativehelper
-Import-Package: cern.colt.matrix;version="1.2.0",
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Bundle-ClassPath: lib/jna-3.0.0.jar,
+ lib/colt-1.2.0.jar,
+ .
+Export-Package: tools.descartes.librede.nativehelper,
  com.sun.jna,
- tools.descartes.librede.linalg,
+ com.sun.jna.ptr,
+ com.sun.jna.win32
+Import-Package: tools.descartes.librede.linalg,
  tools.descartes.librede.linalg.backend.colt

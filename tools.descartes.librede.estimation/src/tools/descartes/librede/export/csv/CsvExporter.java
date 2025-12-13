@@ -34,6 +34,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 
 import tools.descartes.librede.ApproachResult;
 import tools.descartes.librede.LibredeResults;
@@ -52,18 +53,19 @@ public class CsvExporter implements IExporter {
 
 	@ParameterDefinition(name = "OutputDirectory", label = "Output Directory", required = true)
 	private File outputPath;
-	
+
 	@ParameterDefinition(name = "FileName", label = "File Name Prefix", required = true)
 	private String fileName;
-	
-	public void writeResults(String approach, int fold, ResourceDemand[] variables, TimeSeries estimates) throws Exception {		
+
+	public void writeResults(String approach, int fold, ResourceDemand[] variables, TimeSeries estimates)
+			throws Exception {
 		File outputFile;
 		if (fileName != null && !fileName.isEmpty()) {
 			outputFile = new File(outputPath, fileName + "_" + approach + "_" + "fold_" + fold + ".csv");
 		} else {
 			outputFile = new File(outputPath, approach + "_" + "fold_" + fold + ".csv");
 		}
-		
+
 		Vector time = estimates.getTime();
 		Matrix demands = estimates.getData();
 
@@ -71,10 +73,10 @@ public class CsvExporter implements IExporter {
 		out.print("#timestamp");
 		for (ResourceDemand var : variables) {
 			out.print(", ");
-			out.print(var.getResource().getName() + "/" + var.getService().getName());			
+			out.print(var.getResource().getName() + "/" + var.getService().getName());
 		}
 		out.println();
-		
+
 		try {
 			for (int j = 0; j < time.rows(); j++) {
 				out.print(time.get(j));
@@ -91,22 +93,40 @@ public class CsvExporter implements IExporter {
 
 	@Override
 	public void writeResults(LibredeResults results) throws Exception {
-		for (Class<? extends IEstimationApproach> approach : results.getApproaches()) {
+		// Ensure output directory exists and is absolute
+		if (outputPath != null) {
+			// Convert to absolute path to avoid issues with relative paths
+			outputPath = outputPath.getAbsoluteFile();
+			if (!outputPath.exists()) {
+				outputPath.mkdirs();
+			}
+		}
+
+		if (outputPath == null || !outputPath.exists() || !outputPath.canWrite()) {
+			throw new IOException("Output directory does not exist or is not writable: " + outputPath);
+		}
+
+		Set<Class<? extends IEstimationApproach>> approaches = results.getApproaches();
+		if (approaches == null || approaches.isEmpty()) {
+			throw new IllegalStateException("No estimation approaches completed successfully. No results to export.");
+		}
+
+		for (Class<? extends IEstimationApproach> approach : approaches) {
 			int i = 0;
 			for (int f = 0; f < results.getNumberOfFolds(); f++) {
 				ResultTable curFold = results.getEstimates(approach, f);
 				writeResults(curFold.getApproach().getSimpleName(), i, curFold.getStateVariables(),
-							curFold.getEstimates());
+						curFold.getEstimates());
 				i++;
 			}
 		}
-		
+
 		exportResultTimelineCSV(results);
 	}
-	
+
 	private void exportResultTimelineCSV(LibredeResults results) {
 		File outputFile = new File(outputPath, fileName + "_Selection.csv");
-		
+
 		try {
 			List<String> saveResult = new LinkedList<String>();
 			int idx = 0;
@@ -153,7 +173,7 @@ public class CsvExporter implements IExporter {
 			e.printStackTrace();
 		}
 	}
-	
+
 	private String implode(String separator, String... line) {
 		StringBuilder sb = new StringBuilder();
 		for (String cell : line) {

@@ -1,0 +1,28 @@
+BayesPlusPlus macOS Native Library Status
+==========================================
+
+✅ SETUP COMPLETE
+-----------------
+- Directory structure created (aarch64/, x86_64/)
+- Build configuration ready (native/macosx/gcc.properties)
+- README.md with detailed instructions
+- Boost library installed via Homebrew
+- Build system ready (cpp-build.xml, makefile)
+
+⚠️  EXTERNAL DEPENDENCY REQUIRED
+---------------------------------
+The BayesFilter C++ library is required but not available via Homebrew.
+This is an external dependency that must be obtained separately.
+
+Required:
+- Header: <BayesFilter/bayesFlt.hpp>
+- Header: <BayesFilter/covFlt.hpp>
+- Library: libBayesFilter
+
+Once BayesFilter is installed:
+1. Update native/macosx/gcc.properties with BayesFilter paths
+2. Run: ant -f cpp-build.xml
+3. Copy: cp build/libBayesPlusPlus.dylib os/macosx/aarch64/
+
+NOTE: The library is OPTIONAL - the application will run without it,
+but ExtendedKalmanFilter features will not be available.

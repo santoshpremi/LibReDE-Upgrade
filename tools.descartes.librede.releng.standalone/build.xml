@@ -9,8 +9,10 @@
     <target name="all" description="description">
     	<fail unless="librede.plugin.jars.location">Must define librede.plugin.jars.location</fail>
     	<fail unless="librede.standalone.dir">Must define librede.standalone.dir</fail>
+    	<fail unless="project.basedir">Must define project.basedir</fail>
     	
     	<mkdir dir="${librede.standalone.dir}"/>
+    	<mkdir dir="${librede.standalone.dir}/lib/plugins"/>
     	
     	<copy todir="${librede.standalone.dir}/lib/plugins">
     		<fileset dir="${librede.plugin.jars.location}">
@@ -31,6 +33,24 @@
     		</patternset>
     	</unjar>
     	
+    	<!-- Copy external JARs from source bundles' lib directories -->
+    	<copy todir="${librede.standalone.dir}/lib/plugins" flatten="true">
+    		<fileset dir="${project.basedir}/../tools.descartes.librede.estimation/lib">
+    			<include name="colt-*.jar"/>
+    			<include name="commons-math3-*.jar"/>
+    			<include name="log4j-*.jar"/>
+    			<include name="commons-io-*.jar"/>
+    			<include name="commons-logging-*.jar"/>
+    		</fileset>
+    	</copy>
+    	
+    	<!-- Copy JNA JAR from nativehelper bundle -->
+    	<copy todir="${librede.standalone.dir}/lib/plugins" flatten="true">
+    		<fileset dir="${project.basedir}/../tools.descartes.librede.nativehelper/lib">
+    			<include name="jna-*.jar"/>
+    		</fileset>
+    	</copy>
+    	
     	<unjar dest="${librede.standalone.dir}/lib">
     		<fileset dir="${librede.plugin.jars.location}">
     			<include name="tools.descartes.librede.bayesplusplus.java_*.jar" />
@@ -42,6 +62,29 @@
     		</patternset>
     	</unjar>
     	
+    	<!-- Copy IPOPT dependency library for macOS ARM64 -->
+    	<!-- This is needed because libIpOpt.dylib depends on libipopt.3.dylib -->
+    	<copy todir="${librede.standalone.dir}/lib/os/macosx/aarch64" 
+    	      failonerror="false"
+    	      verbose="true">
+    	    <fileset file="/opt/homebrew/lib/libipopt.3.dylib" 
+    	             erroronmissingdir="false"/>
+    	</copy>
+    	<!-- Fix rpath in libIpOpt.dylib to use @loader_path for dependency -->
+    	<exec executable="install_name_tool" 
+    	      dir="${librede.standalone.dir}/lib/os/macosx/aarch64"
+    	      failonerror="false"
+    	      outputproperty="install_name_tool.output"
+    	      errorproperty="install_name_tool.error">
+    	    <arg value="-change"/>
+    	    <arg value="@rpath/libipopt.3.dylib"/>
+    	    <arg value="@loader_path/libipopt.3.dylib"/>
+    	    <arg value="libIpOpt.dylib"/>
+    	    <redirector>
+    	    	<outputmapper type="merge" to="/dev/null"/>
+    	    </redirector>
+    	</exec>
+    	
     	<unjar dest="${librede.standalone.dir}">
     		<fileset dir="${librede.plugin.jars.location}">
     			<include name="tools.descartes.librede.console_*.jar" />
@@ -51,6 +94,10 @@
     			<include name="console/**"/>
     		</patternset>
     	</unjar>
+    	
+    	<!-- Make shell scripts executable -->
+    	<chmod file="${librede.standalone.dir}/console/librede.sh" perm="ugo+rx" type="file"/>
+    	<chmod file="${librede.standalone.dir}/console/librede.bat" perm="ugo+rx" type="file"/>
     	
     	<unjar dest="${librede.standalone.dir}/apidocs">
     		<fileset dir="${librede.plugin.jars.location}">

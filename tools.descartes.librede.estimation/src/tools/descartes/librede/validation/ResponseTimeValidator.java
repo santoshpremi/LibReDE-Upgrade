@@ -113,7 +113,12 @@ public class ResponseTimeValidator implements IValidator {
 		double[] real = new double[respEq.size()];
 		double[] actual = new double[respEq.size()];
 		for (int i = 0; i < respEq.size(); i++) {
-			real[i] = respObservation.get(i).getConstantValue();
+			try {
+				real[i] = respObservation.get(i).getConstantValue();
+			} catch (tools.descartes.librede.repository.exceptions.NoMonitoringDataException e) {
+				// Validation data not available - skip this validation
+				real[i] = Double.NaN;
+			}
 			actual[i] = respEq.get(i).getValue(x).getValue();
 			if (Double.isNaN(actual[i]) || Double.isNaN(real[i])) {
 				log.error("Computed error was NaN!");

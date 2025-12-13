@@ -52,11 +52,16 @@ import tools.descartes.librede.units.UnitsPackage;
  * The following features are implemented:
  * </p>
  * <ul>
- *   <li>{@link tools.descartes.librede.units.impl.UnitImpl#getId <em>Id</em>}</li>
- *   <li>{@link tools.descartes.librede.units.impl.UnitImpl#getName <em>Name</em>}</li>
- *   <li>{@link tools.descartes.librede.units.impl.UnitImpl#getSymbol <em>Symbol</em>}</li>
- *   <li>{@link tools.descartes.librede.units.impl.UnitImpl#getBaseFactor <em>Base Factor</em>}</li>
- *   <li>{@link tools.descartes.librede.units.impl.UnitImpl#getDimension <em>Dimension</em>}</li>
+ * <li>{@link tools.descartes.librede.units.impl.UnitImpl#getId
+ * <em>Id</em>}</li>
+ * <li>{@link tools.descartes.librede.units.impl.UnitImpl#getName
+ * <em>Name</em>}</li>
+ * <li>{@link tools.descartes.librede.units.impl.UnitImpl#getSymbol
+ * <em>Symbol</em>}</li>
+ * <li>{@link tools.descartes.librede.units.impl.UnitImpl#getBaseFactor <em>Base
+ * Factor</em>}</li>
+ * <li>{@link tools.descartes.librede.units.impl.UnitImpl#getDimension
+ * <em>Dimension</em>}</li>
  * </ul>
  *
  * @generated
@@ -66,6 +71,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	 * The default value of the '{@link #getId() <em>Id</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @see #getId()
 	 * @generated
 	 * @ordered
@@ -76,6 +82,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	 * The cached value of the '{@link #getId() <em>Id</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @see #getId()
 	 * @generated
 	 * @ordered
@@ -86,6 +93,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	 * The default value of the '{@link #getName() <em>Name</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @see #getName()
 	 * @generated
 	 * @ordered
@@ -96,6 +104,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	 * The cached value of the '{@link #getName() <em>Name</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @see #getName()
 	 * @generated
 	 * @ordered
@@ -106,6 +115,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	 * The default value of the '{@link #getSymbol() <em>Symbol</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @see #getSymbol()
 	 * @generated
 	 * @ordered
@@ -116,6 +126,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	 * The cached value of the '{@link #getSymbol() <em>Symbol</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @see #getSymbol()
 	 * @generated
 	 * @ordered
@@ -123,9 +134,11 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	protected String symbol = SYMBOL_EDEFAULT;
 
 	/**
-	 * The default value of the '{@link #getBaseFactor() <em>Base Factor</em>}' attribute.
+	 * The default value of the '{@link #getBaseFactor() <em>Base Factor</em>}'
+	 * attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @see #getBaseFactor()
 	 * @generated
 	 * @ordered
@@ -133,9 +146,11 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	protected static final double BASE_FACTOR_EDEFAULT = 0.0;
 
 	/**
-	 * The cached value of the '{@link #getBaseFactor() <em>Base Factor</em>}' attribute.
+	 * The cached value of the '{@link #getBaseFactor() <em>Base Factor</em>}'
+	 * attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @see #getBaseFactor()
 	 * @generated
 	 * @ordered
@@ -145,6 +160,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	protected UnitImpl() {
@@ -154,6 +170,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	@Override
@@ -164,6 +181,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public String getId() {
@@ -173,6 +191,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public void setId(String newId) {
@@ -185,6 +204,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public String getName() {
@@ -194,6 +214,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public String getSymbol() {
@@ -203,6 +224,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public double getBaseFactor() {
@@ -212,52 +234,62 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	@SuppressWarnings("unchecked")
 	public D getDimension() {
-		if (eContainerFeatureID() != UnitsPackage.UNIT__DIMENSION) return null;
-		return (D)eInternalContainer();
+		if (eContainerFeatureID() != UnitsPackage.UNIT__DIMENSION)
+			return null;
+		return (D) eInternalContainer();
 	}
 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public NotificationChain basicSetDimension(D newDimension, NotificationChain msgs) {
-		msgs = eBasicSetContainer((InternalEObject)newDimension, UnitsPackage.UNIT__DIMENSION, msgs);
+		msgs = eBasicSetContainer((InternalEObject) newDimension, UnitsPackage.UNIT__DIMENSION, msgs);
 		return msgs;
 	}
 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public void setDimension(D newDimension) {
-		if (newDimension != eInternalContainer() || (eContainerFeatureID() != UnitsPackage.UNIT__DIMENSION && newDimension != null)) {
+		if (newDimension != eInternalContainer()
+				|| (eContainerFeatureID() != UnitsPackage.UNIT__DIMENSION && newDimension != null)) {
 			if (EcoreUtil.isAncestor(this, newDimension))
 				throw new IllegalArgumentException("Recursive containment not allowed for " + toString());
 			NotificationChain msgs = null;
 			if (eInternalContainer() != null)
 				msgs = eBasicRemoveFromContainer(msgs);
 			if (newDimension != null)
-				msgs = ((InternalEObject)newDimension).eInverseAdd(this, UnitsPackage.DIMENSION__UNITS, Dimension.class, msgs);
+				msgs = ((InternalEObject) newDimension).eInverseAdd(this, UnitsPackage.DIMENSION__UNITS,
+						Dimension.class, msgs);
 			msgs = basicSetDimension(newDimension, msgs);
-			if (msgs != null) msgs.dispatch();
-		}
-		else if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, UnitsPackage.UNIT__DIMENSION, newDimension, newDimension));
+			if (msgs != null)
+				msgs.dispatch();
+		} else if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, UnitsPackage.UNIT__DIMENSION, newDimension,
+					newDimension));
 	}
 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated NOT
 	 */
 	public double convertTo(double value, Unit<D> targetUnit) {
-		if (!targetUnit.getDimension().equals(this.getDimension())) {
+		D targetDimension = targetUnit.getDimension();
+		D thisDimension = this.getDimension();
+		if (targetDimension == null || thisDimension == null || !targetDimension.equals(thisDimension)) {
 			throw new IllegalArgumentException("Incompatible dimensions");
 		}
 		return value / targetUnit.getBaseFactor() * baseFactor;
@@ -266,10 +298,13 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated NOT
 	 */
 	public double convertFrom(double value, Unit<D> sourceUnit) {
-		if (!sourceUnit.getDimension().equals(this.getDimension())) {
+		D sourceDimension = sourceUnit.getDimension();
+		D thisDimension = this.getDimension();
+		if (sourceDimension == null || thisDimension == null || !sourceDimension.equals(thisDimension)) {
 			throw new IllegalArgumentException("Incompatible dimensions");
 		}
 		return sourceUnit.convertTo(value, this);
@@ -278,6 +313,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	@SuppressWarnings("unchecked")
@@ -287,7 +323,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 			case UnitsPackage.UNIT__DIMENSION:
 				if (eInternalContainer() != null)
 					msgs = eBasicRemoveFromContainer(msgs);
-				return basicSetDimension((D)otherEnd, msgs);
+				return basicSetDimension((D) otherEnd, msgs);
 		}
 		return super.eInverseAdd(otherEnd, featureID, msgs);
 	}
@@ -295,6 +331,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	@Override
@@ -309,6 +346,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	@Override
@@ -323,6 +361,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	@Override
@@ -345,6 +384,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	@SuppressWarnings("unchecked")
@@ -352,10 +392,10 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	public void eSet(int featureID, Object newValue) {
 		switch (featureID) {
 			case UnitsPackage.UNIT__ID:
-				setId((String)newValue);
+				setId((String) newValue);
 				return;
 			case UnitsPackage.UNIT__DIMENSION:
-				setDimension((D)newValue);
+				setDimension((D) newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -364,6 +404,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	@Override
@@ -373,7 +414,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 				setId(ID_EDEFAULT);
 				return;
 			case UnitsPackage.UNIT__DIMENSION:
-				setDimension((D)null);
+				setDimension((D) null);
 				return;
 		}
 		super.eUnset(featureID);
@@ -382,6 +423,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	@Override
@@ -404,6 +446,7 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	@Override
@@ -411,9 +454,9 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException {
 		switch (operationID) {
 			case UnitsPackage.UNIT___CONVERT_TO__DOUBLE_UNIT:
-				return convertTo((Double)arguments.get(0), (Unit<D>)arguments.get(1));
+				return convertTo((Double) arguments.get(0), (Unit<D>) arguments.get(1));
 			case UnitsPackage.UNIT___CONVERT_FROM__DOUBLE_UNIT:
-				return convertFrom((Double)arguments.get(0), (Unit<D>)arguments.get(1));
+				return convertFrom((Double) arguments.get(0), (Unit<D>) arguments.get(1));
 		}
 		return super.eInvoke(operationID, arguments);
 	}
@@ -421,13 +464,15 @@ public class UnitImpl<D extends Dimension> extends MinimalEObjectImpl.Container 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated NOT
 	 */
 	@Override
 	public String toString() {
-		if (eIsProxy()) return super.toString();
+		if (eIsProxy())
+			return super.toString();
 
 		return symbol + " (" + name + ")";
 	}
 
-} //UnitImpl
+} // UnitImpl

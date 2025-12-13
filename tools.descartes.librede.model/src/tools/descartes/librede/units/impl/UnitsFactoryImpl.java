@@ -50,6 +50,7 @@ import tools.descartes.librede.units.UnitsRepository;
  * <!-- begin-user-doc -->
  * An implementation of the model <b>Factory</b>.
  * <!-- end-user-doc -->
+ * 
  * @generated
  */
 public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
@@ -57,16 +58,16 @@ public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public static UnitsFactory init() {
 		try {
-			UnitsFactory theUnitsFactory = (UnitsFactory)EPackage.Registry.INSTANCE.getEFactory(UnitsPackage.eNS_URI);
+			UnitsFactory theUnitsFactory = (UnitsFactory) EPackage.Registry.INSTANCE.getEFactory(UnitsPackage.eNS_URI);
 			if (theUnitsFactory != null) {
 				return theUnitsFactory;
 			}
-		}
-		catch (Exception exception) {
+		} catch (Exception exception) {
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new UnitsFactoryImpl();
@@ -76,6 +77,7 @@ public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
 	 * Creates an instance of the factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public UnitsFactoryImpl() {
@@ -85,18 +87,26 @@ public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	@Override
 	public EObject create(EClass eClass) {
 		switch (eClass.getClassifierID()) {
-			case UnitsPackage.UNIT: return createUnit();
-			case UnitsPackage.REQUEST_RATE: return createRequestRate();
-			case UnitsPackage.TIME: return createTime();
-			case UnitsPackage.REQUEST_COUNT: return createRequestCount();
-			case UnitsPackage.RATIO: return createRatio();
-			case UnitsPackage.UNITS_REPOSITORY: return createUnitsRepository();
-			case UnitsPackage.QUANTITY: return createQuantity();
+			case UnitsPackage.UNIT:
+				return createUnit();
+			case UnitsPackage.REQUEST_RATE:
+				return createRequestRate();
+			case UnitsPackage.TIME:
+				return createTime();
+			case UnitsPackage.REQUEST_COUNT:
+				return createRequestCount();
+			case UnitsPackage.RATIO:
+				return createRatio();
+			case UnitsPackage.UNITS_REPOSITORY:
+				return createUnitsRepository();
+			case UnitsPackage.QUANTITY:
+				return createQuantity();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
 		}
@@ -105,6 +115,7 @@ public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public <D extends Dimension> Unit<D> createUnit() {
@@ -115,22 +126,31 @@ public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated NOT
 	 */
-	public <D extends Dimension> Unit<D> createUnit(D dimension, String id, String name, String symbol, double baseFactor) {
+	public <D extends Dimension> Unit<D> createUnit(D dimension, String id, String name, String symbol,
+			double baseFactor) {
 		UnitImpl<D> unit = new UnitImpl<D>();
 		unit.id = id;
 		unit.name = name;
 		unit.symbol = symbol;
 		unit.baseFactor = baseFactor;
-		
+
+		// Add to dimension's units list (this sets the dimension reference via EMF
+		// containment)
 		dimension.getUnits().add(unit);
+		// Explicitly ensure dimension is set (in case EMF containment didn't work)
+		if (unit.getDimension() == null) {
+			unit.setDimension(dimension);
+		}
 		return unit;
 	}
-	
+
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated NOT
 	 */
 	public <D extends Dimension> Unit<D> createBaseUnit(D dimension, String id, String name, String symbol) {
@@ -142,6 +162,7 @@ public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public RequestRate createRequestRate() {
@@ -152,6 +173,7 @@ public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public Time createTime() {
@@ -162,6 +184,7 @@ public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public RequestCount createRequestCount() {
@@ -172,6 +195,7 @@ public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public Ratio createRatio() {
@@ -182,6 +206,7 @@ public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public UnitsRepository createUnitsRepository() {
@@ -192,16 +217,18 @@ public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public <D extends Dimension> Quantity<D> createQuantity() {
 		QuantityImpl<D> quantity = new QuantityImpl<D>();
 		return quantity;
 	}
-	
+
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated NOT
 	 */
 	public <D extends Dimension> Quantity<D> createQuantity(double value, Unit<D> unit) {
@@ -214,15 +241,17 @@ public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @generated
 	 */
 	public UnitsPackage getUnitsPackage() {
-		return (UnitsPackage)getEPackage();
+		return (UnitsPackage) getEPackage();
 	}
 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * 
 	 * @deprecated
 	 * @generated
 	 */
@@ -231,4 +260,4 @@ public class UnitsFactoryImpl extends EFactoryImpl implements UnitsFactory {
 		return UnitsPackage.eINSTANCE;
 	}
 
-} //UnitsFactoryImpl
+} // UnitsFactoryImpl

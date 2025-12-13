@@ -32,10 +32,13 @@ import tools.descartes.librede.units.Dimension;
 import tools.descartes.librede.units.Unit;
 
 public class UnitConverter {
-	
-	public static TimeSeries convertTo(TimeSeries series, Unit<? extends Dimension> sourceUnit, Unit<? extends Dimension> targetUnit) {
-		if (!sourceUnit.getDimension().equals(targetUnit.getDimension())) {
-			throw new IllegalArgumentException("Incompabtible dimensions");
+
+	public static TimeSeries convertTo(TimeSeries series, Unit<? extends Dimension> sourceUnit,
+			Unit<? extends Dimension> targetUnit) {
+		Dimension sourceDimension = sourceUnit.getDimension();
+		Dimension targetDimension = targetUnit.getDimension();
+		if (sourceDimension == null || targetDimension == null || !sourceDimension.equals(targetDimension)) {
+			throw new IllegalArgumentException("Incompatible dimensions");
 		}
 		if (sourceUnit.equals(targetUnit)) {
 			return series;

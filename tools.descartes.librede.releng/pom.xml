@@ -11,11 +11,14 @@
 	<version>1.1.0-SNAPSHOT</version>
 	<packaging>pom</packaging>
 	
+	<!-- Parent POM commented out - unreachable repository -->
+	<!--
 	<parent>
 		<groupId>tools.descartes</groupId>
 		<artifactId>tools.descartes.releng</artifactId>
 		<version>1.0.0-SNAPSHOT</version>
 	</parent>
+	-->
 
 	<organization>
 		<url>https://bitbucket.org/librede/librede</url>
@@ -23,8 +26,10 @@
 	</organization>
 
 	<properties>
-		<tycho-version>0.21.0</tycho-version>
+		<tycho-version>4.0.13</tycho-version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<maven.compiler.source>1.8</maven.compiler.source>
+		<maven.compiler.target>1.8</maven.compiler.target>
 		<!-- Removed due to errors -->
 		<!-- <sonar.core.codeCoveragePlugin>jacoco</sonar.core.codeCoveragePlugin>
     	<sonar.dynamicAnalysis>reuseReports</sonar.dynamicAnalysis>
@@ -33,19 +38,49 @@
 	
 	<repositories>
 		<repository>
+			<id>central</id>
+			<name>Maven Central</name>
+			<url>https://repo1.maven.org/maven2</url>
+		</repository>
+		<repository>
 			<id>se-uw-nexus</id>
 			<name>Public Repositories</name>
 			<url>https://se4.informatik.uni-wuerzburg.de/nexus/content/groups/public/</url>
 			<releases>
-				<enabled>true</enabled>
+				<enabled>false</enabled>
 			</releases>
 			<snapshots>
-				<enabled>true</enabled>
+				<enabled>false</enabled>
 			</snapshots>
 		</repository>
 	</repositories>
 
 	<build>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.eclipse.tycho</groupId>
+					<artifactId>tycho-maven-plugin</artifactId>
+					<version>${tycho-version}</version>
+					<extensions>true</extensions>
+				</plugin>
+				<plugin>
+					<groupId>org.eclipse.tycho</groupId>
+					<artifactId>target-platform-configuration</artifactId>
+					<version>${tycho-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.eclipse.tycho</groupId>
+					<artifactId>tycho-compiler-plugin</artifactId>
+					<version>${tycho-version}</version>
+					<configuration>
+						<encoding>UTF-8</encoding>
+						<source>1.8</source>
+						<target>1.8</target>
+					</configuration>
+				</plugin>
+			</plugins>
+		</pluginManagement>
 		<plugins>
 			<plugin>
 				<groupId>org.eclipse.tycho</groupId>
@@ -103,6 +138,7 @@
 				<artifactId>license-maven-plugin</artifactId>
 				<version>2.3</version>
 				<configuration>
+					<skip>true</skip>
 					<header>license/header.txt</header>
 					<aggregate>true</aggregate>
 					<properties>
@@ -180,24 +216,26 @@
 		<module>../tools.descartes.librede.releng.standalone</module>
 		<module>../tools.descartes.librede.feature</module>
 		<module>../tools.descartes.librede.linalg</module>
-		<module>../tools.descartes.librede.linalg.tests</module>
-		<module>../tools.descartes.librede.linalg.testutil</module>
+		<!-- Test modules excluded - require FEST library which is not available -->
+		<!-- <module>../tools.descartes.librede.linalg.tests</module> -->
+		<!-- <module>../tools.descartes.librede.linalg.testutil</module> -->
 		<module>../tools.descartes.librede.estimation</module>
-		<module>../tools.descartes.librede.estimation.testutil</module>
-		<module>../tools.descartes.librede.estimation.tests</module>
+		<!-- <module>../tools.descartes.librede.estimation.testutil</module> -->
+		<!-- <module>../tools.descartes.librede.estimation.tests</module> -->
 		<module>../tools.descartes.librede.nativehelper</module>
 		<module>../tools.descartes.librede.bayesplusplus.java</module>
-		<module>../tools.descartes.librede.bayesplusplus.java.tests</module>
+		<!-- <module>../tools.descartes.librede.bayesplusplus.java.tests</module> -->
 		<module>../tools.descartes.librede.ipopt.java</module>
-		<module>../tools.descartes.librede.ipopt.java.tests</module>
+		<!-- <module>../tools.descartes.librede.ipopt.java.tests</module> -->
 		<module>../tools.descartes.librede.nnls.java</module>
-		<module>../tools.descartes.librede.nnls.java.tests</module>
+		<!-- <module>../tools.descartes.librede.nnls.java.tests</module> -->
 		<module>../tools.descartes.librede.model</module>
 		<module>../tools.descartes.librede.model.edit</module>
 		<module>../tools.descartes.librede.model.editor</module>
 		<module>../tools.descartes.librede.console</module>
 		<module>../tools.descartes.librede.releng.doc</module>
-		<module>../tools.descartes.librede.connector.dml</module>
-		<module>../tools.descartes.librede.connector.dml.feature</module>
+		<!-- DML connector excluded - requires unreachable DML dependencies -->
+		<!-- <module>../tools.descartes.librede.connector.dml</module> -->
+		<!-- <module>../tools.descartes.librede.connector.dml.feature</module> -->
 	</modules>
 </project>

@@ -1,8 +1,8 @@
 FC = gfortran
 
-FCFLAGS =	-O2 -g -Wall -fPIC -fmessage-length=0
+FCFLAGS =	-O2 -g -Wall -fPIC -fmessage-length=0 -std=legacy -fallow-argument-mismatch
 
-LDFLAGS = 	-shared
+LDFLAGS = 	-shared -Wl,-undefined,dynamic_lookup
 
 LIB_NAME = 	NNLS
 
@@ -21,7 +21,7 @@ $(BUILD_DIR)/%.o: %.F90 makefile | $(BUILD_DIR)
 	$(FC) $(FCFLAGS) -c -o $@ $<
 
 $(BUILD_DIR)/$(TARGET):	$(OBJS)
-	$(FC) $(LDFLAGS) -o $(BUILD_DIR)/$(TARGET) $(OBJS)
+	clang++ -shared -undefined dynamic_lookup -o $(BUILD_DIR)/$(TARGET) $(OBJS)
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)

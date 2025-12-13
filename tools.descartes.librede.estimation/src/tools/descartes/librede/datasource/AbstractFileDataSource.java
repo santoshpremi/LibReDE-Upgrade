@@ -65,9 +65,11 @@ import tools.descartes.librede.configuration.TraceFilter;
 import tools.descartes.librede.configuration.TraceToEntityMapping;
 import tools.descartes.librede.linalg.Vector;
 import tools.descartes.librede.linalg.VectorBuilder;
+import tools.descartes.librede.metrics.Metric;
 import tools.descartes.librede.repository.TimeSeries;
 import tools.descartes.librede.units.Quantity;
 import tools.descartes.librede.units.Time;
+import tools.descartes.librede.units.Unit;
 import tools.descartes.librede.units.UnitsFactory;
 
 /**
@@ -94,27 +96,27 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 	private static final Quantity<Time> ZERO = UnitsFactory.eINSTANCE.createQuantity(0, Time.SECONDS);
 
 	private final Logger log = Loggers.DATASOURCE_LOG;
-	
+
 	public static abstract class Stream {
-		
+
 		public abstract void open() throws IOException;
-	
+
 		public abstract int read(byte[] data, int offste, int length) throws IOException;
-		
+
 		public abstract void close() throws IOException;
-		
+
 	}
-	
+
 	private static class FileStream extends Stream {
 		private final File file;
 		private RandomAccessFile input;
-		
+
 		public FileStream(File path) throws IOException {
 			this.file = path;
 		}
-		
+
 		public void open() throws IOException {
-			input = new RandomAccessFile(file, "r");			
+			input = new RandomAccessFile(file, "r");
 		}
 
 		@Override
@@ -127,9 +129,9 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 
 		@Override
 		public void close() throws IOException {
-			input.close();			
+			input.close();
 		}
-		
+
 		@Override
 		public String toString() {
 			return file.toString();
@@ -162,15 +164,15 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 		}
 
 	}
-	
+
 	private static class SocketStream extends Stream {
 		private final SocketAddress address;
 		private SocketChannel socket;
-		
+
 		public SocketStream(String host, int port) throws IOException {
 			this.address = new InetSocketAddress(host, port);
 		}
-		
+
 		@Override
 		public void open() throws IOException {
 			socket = SocketChannel.open();
@@ -185,9 +187,9 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 
 		@Override
 		public void close() throws IOException {
-			socket.close();			
+			socket.close();
 		}
-		
+
 		public SocketChannel getSocket() {
 			return socket;
 		}
@@ -214,7 +216,6 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 			return true;
 		}
 
-	
 	}
 
 	/**
@@ -247,8 +248,8 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 			for (TraceFilter filter : key.getFilters()) {
 				maxColumn = Math.max(filter.getTraceColumn(), maxColumn);
 			}
-			
-			synchronized(traces) {
+
+			synchronized (traces) {
 				// Check that the buffer array is large enough for this number
 				// of columns
 				if (valuesBuffer[0].length < (maxColumn + 1)) {
@@ -288,15 +289,16 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 									line = linePart + line;
 									linePart = "";
 								}
-								
+
 								// New line parsed
 								readLines++;
 
 								// Call subclasses to parse the line
 								if (!skipLine(input, line, readLines)) {
 									try {
-										synchronized(traces) {
-											timestampBuffer[lineCnt] = parse(input, line, valuesBuffer[lineCnt], readLines);
+										synchronized (traces) {
+											timestampBuffer[lineCnt] = parse(input, line, valuesBuffer[lineCnt],
+													readLines);
 											lineCnt++;
 											if (lineCnt >= MAX_BUFFERED_LINES) {
 												// If MAX_BUFFERED_LINES is
@@ -333,7 +335,7 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 
 				if (lineCnt > 0) {
 					// Notify listeners of the remaining data
-					synchronized(traces) {
+					synchronized (traces) {
 						notifySelector(lineCnt);
 					}
 				}
@@ -353,7 +355,8 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 				TimeSeries newData = getNewData(trace.getKey(), trace.getValue(), length);
 				if (!newData.isEmpty()) {
 					// update current time to the maximum observation timestamp
-					if (channelCurrentTime == null || newData.getEndTime() > channelCurrentTime.getValue(Time.SECONDS)) {
+					if (channelCurrentTime == null
+							|| newData.getEndTime() > channelCurrentTime.getValue(Time.SECONDS)) {
 						channelCurrentTime = UnitsFactory.eINSTANCE.createQuantity(newData.getEndTime(), Time.SECONDS);
 					}
 					TraceEvent event = new TraceEvent(trace.getKey(), newData, channelCurrentTime);
@@ -408,15 +411,15 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 			}
 		}
 	}
-	
+
 	private abstract class ReaderThread extends Thread {
 		protected Map<Stream, Channel> watchList = new HashMap<>();
-		protected volatile boolean stop;		
+		protected volatile boolean stop;
 
 		public Channel getChannel(Stream stream) {
 			return watchList.get(stream);
 		}
-		
+
 		/**
 		 * Call this method to trigger a read from the files manually.
 		 */
@@ -427,7 +430,7 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 				}
 			}
 		}
-		
+
 		protected void readFromChannel(Channel channel) {
 			if (!channel.read()) {
 				// Channel was closed unexpectedly -> remove it from list
@@ -439,7 +442,7 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 				watchList.remove(channel.getStream());
 			}
 		}
-		
+
 		public void close() throws IOException {
 			stop = true;
 			this.interrupt();
@@ -453,15 +456,15 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 			}
 		}
 	}
-	
-	private class SocketReaderThread extends ReaderThread {		
+
+	private class SocketReaderThread extends ReaderThread {
 		private final Selector selector;
 		private final Queue<Channel> newChannels = new LinkedList<>();
-		
+
 		public SocketReaderThread() throws IOException {
 			selector = Selector.open();
 		}
-		
+
 		public void registerChannel(Channel channel) throws IOException {
 			Stream stream = channel.getStream();
 			if (stream instanceof SocketStream) {
@@ -474,50 +477,50 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 				throw new IllegalArgumentException();
 			}
 		}
-		
+
 		@Override
 		public void run() {
 			try {
-				while(!stop) {
+				while (!stop) {
 					synchronized (newChannels) {
-						while(!newChannels.isEmpty()) {
+						while (!newChannels.isEmpty()) {
 							Channel cur = newChannels.poll();
-							SocketStream socketStream = (SocketStream)cur.getStream();
+							SocketStream socketStream = (SocketStream) cur.getStream();
 							log.info("Open socket " + socketStream.getSocket().getRemoteAddress());
 							socketStream.getSocket().register(selector, SelectionKey.OP_CONNECT, cur);
 						}
 					}
-					
+
 					selector.select();
-					
+
 					for (SelectionKey key : selector.selectedKeys()) {
 						if (!key.isValid()) {
 							continue;
 						}
-						
+
 						if (key.isReadable()) {
-							Channel curChannel = (Channel)key.attachment();
+							Channel curChannel = (Channel) key.attachment();
 							if (curChannel != null) {
-								log.info("Read newly available data from " +key.channel() + ".");
+								log.info("Read newly available data from " + key.channel() + ".");
 								readFromChannel(curChannel);
 							}
-						} else if(key.isConnectable()) {
-							SocketChannel curChannel = (SocketChannel)key.channel();
+						} else if (key.isConnectable()) {
+							SocketChannel curChannel = (SocketChannel) key.channel();
 							if (curChannel.finishConnect()) {
-								log.info("Connection to " + curChannel + " established.");								
+								log.info("Connection to " + curChannel + " established.");
 								curChannel.register(selector, SelectionKey.OP_READ, key.attachment());
 								key.cancel();
 							}
 						}
 					}
-				}				
+				}
 			} catch (IOException e) {
 				log.error("Error waiting for new data.", e);
-			}		
+			}
 		}
-		
+
 		@Override
-		public void close() throws IOException{
+		public void close() throws IOException {
 			super.close();
 			selector.close();
 		}
@@ -548,7 +551,7 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 			if (stream instanceof FileStream) {
 				synchronized (this) {
 					if (!watchList.containsKey(stream)) {
-						File traceFile = ((FileStream)stream).getFile();
+						File traceFile = ((FileStream) stream).getFile();
 						File directory = traceFile.getParentFile();
 						if (!observedDirectories.contains(directory)) {
 							WatchKey key = directory.toPath().register(watcher, StandardWatchEventKinds.ENTRY_MODIFY,
@@ -563,8 +566,6 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 				throw new IllegalArgumentException();
 			}
 		}
-
-
 
 		@Override
 		public void run() {
@@ -612,7 +613,7 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 		public void close() throws IOException {
 			super.close();
 			watcher.close();
-		}		
+		}
 	}
 
 	private WatchThread fileWatcher;
@@ -657,7 +658,7 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 			File inputFile = new File(fileTrace.getFile());
 			if (inputFile.exists() && inputFile.canRead()) {
 				FileStream stream = new FileStream(inputFile);
-				// Open new channel if necessary		
+				// Open new channel if necessary
 				channel = fileWatcher.getChannel(stream);
 				if (channel == null) {
 					channel = new Channel(stream);
@@ -666,7 +667,7 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 			} else {
 				throw new FileNotFoundException(inputFile.toString());
 			}
-			
+
 		} else {
 			URI location;
 			try {
@@ -675,7 +676,7 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 					String host = location.getHost();
 					int port = location.getPort();
 					SocketStream stream = new SocketStream(host, port);
-					// Open new channel if necessary		
+					// Open new channel if necessary
 					channel = socketWatcher.getChannel(stream);
 					if (channel == null) {
 						channel = new Channel(stream);
@@ -684,16 +685,32 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 				} else {
 					log.error("Unkown scheme " + location.getScheme());
 					return Collections.emptyList();
-				}				
+				}
 			} catch (URISyntaxException e) {
 				log.error("Could not parse location URI.", e);
 				return Collections.emptyList();
-			}			
+			}
 		}
+		// Validate configuration
+		Metric<?> metric = configuration.getMetric();
+		if (metric == null) {
+			throw new IllegalStateException(
+					"Metric is null in trace configuration. Ensure metrics are properly resolved from configuration file.");
+		}
+		if (metric.getDimension() == null) {
+			throw new IllegalStateException("Metric " + metric.getId()
+					+ " has null dimension. Ensure metrics are properly resolved from configuration file.");
+		}
+		Unit<?> unit = configuration.getUnit();
+		if (unit == null || unit.getDimension() == null) {
+			throw new IllegalStateException(
+					"Unit is null or has null dimension in trace configuration. Ensure units are properly resolved from configuration file.");
+		}
+
 		List<TraceKey> keys = new LinkedList<TraceKey>();
 		for (TraceToEntityMapping mapping : configuration.getMappings()) {
 			if (mapping.getTraceColumn() <= 0) {
-				 throw new IllegalArgumentException("The column in an entity mapping must be larger than 0.");
+				throw new IllegalArgumentException("The column in an entity mapping must be larger than 0.");
 			}
 			TraceKey k = new TraceKey(configuration.getMetric(), configuration.getUnit(), configuration.getInterval(),
 					mapping.getEntity(), configuration.getAggregation(), mapping.getFilters());
@@ -715,11 +732,11 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 	 * Check whether the line in a file should be parsed.
 	 * 
 	 * @param stream
-	 *            source stream
+	 *                  source stream
 	 * @param line
-	 *            the content of the line
+	 *                  the content of the line
 	 * @param readLines
-	 *            the current line number
+	 *                  the current line number
 	 * @return <code>true</code> if this line should be skipped,
 	 *         <code>false</code> otherwise.
 	 */
@@ -729,19 +746,19 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 	 * Parses the given line
 	 * 
 	 * @param stream
-	 *            source stream
+	 *                  source stream
 	 * @param line
-	 *            the content of the line
+	 *                  the content of the line
 	 * @param readLines
-	 *            the current line number
+	 *                  the current line number
 	 * @param values
-	 *            the column values parsed from this line. This array may be
-	 *            larger or smaller than the actual number of columns in this
-	 *            line. If large the additional columns can be ignored. If
-	 *            smaller, the array needs to be filled up with NaN values.
+	 *                  the column values parsed from this line. This array may be
+	 *                  larger or smaller than the actual number of columns in this
+	 *                  line. If large the additional columns can be ignored. If
+	 *                  smaller, the array needs to be filled up with NaN values.
 	 * @return the timestamp of the observation in this line
 	 * @throws ParseException
-	 *             if the line cannot be parsed correctly
+	 *                        if the line cannot be parsed correctly
 	 */
 	protected abstract double parse(Stream stream, String line, String[] values, int readLines) throws ParseException;
 
@@ -749,14 +766,14 @@ public abstract class AbstractFileDataSource extends AbstractDataSource {
 	 * Parses a floating-point number from a string.
 	 *
 	 * @param stream
-	 *            source stream
+	 *                  source stream
 	 * @param value
-	 *            the floating point number in String representation.
+	 *                  the floating point number in String representation.
 	 * @param readLines
-	 *            the current line number
+	 *                  the current line number
 	 * @return a double value
 	 * @throws ParseException
-	 *             if the number cannot be parsed correctly
+	 *                        if the number cannot be parsed correctly
 	 */
 	protected abstract double parseNumber(Stream stream, String value, int readLines) throws ParseException;
 }

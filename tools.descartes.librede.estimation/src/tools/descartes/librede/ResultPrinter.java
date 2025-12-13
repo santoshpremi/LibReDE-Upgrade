@@ -68,9 +68,9 @@ public class ResultPrinter {
 	 * Print the {@link LibredeResults} object to the given {@link PrintStream}.
 	 * 
 	 * @param results
-	 *            The result object to print.
+	 *                     The result object to print.
 	 * @param outputStream
-	 *            The output stream to print the results to.
+	 *                     The output stream to print the results to.
 	 */
 	public static void printSummary(LibredeResults results, PrintStream outputStream) {
 		outputStream.println("New results at " + System.currentTimeMillis() + " (time in milliseconds)");
@@ -186,7 +186,7 @@ public class ResultPrinter {
 	 * Prints the {@link LibredeResults} object to the console.
 	 * 
 	 * @param results
-	 *            The result object to print.
+	 *                The result object to print.
 	 */
 	public static void printSummary(LibredeResults results) {
 		// Aggregate results
@@ -422,29 +422,42 @@ public class ResultPrinter {
 	 * the given {@link LibredeConfiguration}.
 	 * 
 	 * @param conf
-	 *            The configuration object containing the
-	 *            {@link ExporterConfiguration} to use.
+	 *                The configuration object containing the
+	 *                {@link ExporterConfiguration} to use.
 	 * 
 	 * @param results
-	 *            The result object to export.
+	 *                The result object to export.
 	 * 
 	 */
 	public static void exportResults(LibredeConfiguration conf, LibredeResults results) {
+		if (conf.getOutput() == null || conf.getOutput().getExporters().isEmpty()) {
+			log.warn("No exporters configured. Results will not be saved to files.");
+			return;
+		}
+
+		if (results == null || results.getApproaches() == null || results.getApproaches().isEmpty()) {
+			log.warn("No estimation results available. No results to export.");
+			return;
+		}
+
+		log.info("Exporting results for " + results.getApproaches().size() + " approach(es)");
+
 		for (ExporterConfiguration exportConf : conf.getOutput().getExporters()) {
 			IExporter exporter;
 			try {
 				Class<?> cl = Registry.INSTANCE.getInstanceClass(exportConf.getType());
 				exporter = (IExporter) Instantiator.newInstance(cl, exportConf.getParameters());
 			} catch (Exception e) {
-				log.error("Could not instantiate exporter: " + exportConf.getName());
+				log.error("Could not instantiate exporter: " + exportConf.getName() + ": " + e.getMessage(), e);
 				continue;
 			}
 			String exporterName = Registry.INSTANCE.getDisplayName(exporter.getClass());
 			log.info("Run exporter " + exporterName);
 			try {
 				exporter.writeResults(results);
+				log.info("Successfully exported results using " + exporterName);
 			} catch (Exception e) {
-				log.error("Error running exporter " + exporterName, e);
+				log.error("Error running exporter " + exporterName + ": " + e.getMessage(), e);
 			}
 		}
 	}

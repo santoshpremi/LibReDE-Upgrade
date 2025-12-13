@@ -103,7 +103,12 @@ public class UtilizationValidator implements IValidator {
 		double[] actualUtil = new double[utilLaw.size()];
 		double[] realUtil = new double[utilLaw.size()];
 		for (int i = 0; i < utilLaw.size(); i++) {
-			realUtil[i] = utilObservation.get(i).getConstantValue();
+			try {
+				realUtil[i] = utilObservation.get(i).getConstantValue();
+			} catch (tools.descartes.librede.repository.exceptions.NoMonitoringDataException e) {
+				// Validation data not available - skip this validation
+				realUtil[i] = Double.NaN;
+			}
 			if (Double.isNaN(realUtil[i])) {
 				// replace NaN with MAX_VALUE
 				realUtil[i] = Double.MAX_VALUE;

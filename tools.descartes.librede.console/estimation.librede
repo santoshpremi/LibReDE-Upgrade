@@ -14,7 +14,7 @@
   </workloadDescription>
   <input>
     <dataSources name="Primary Data Source" type="tools.descartes.librede.datasource.csv.CsvDataSource"/>
-    <observations xsi:type="librede:FileTraceConfiguration" dataSource="//@input/@dataSources.0" file="C:\Users\Johannes\workspaces\Librede\Example\experiment1_WC0_RESPONSE_TIME.csv">
+    <observations xsi:type="librede:FileTraceConfiguration" dataSource="//@input/@dataSources.0" file="/Users/santoshpremiadhikari/Desktop/projects/librede/librede_workspace/data/experiment1_WC0_RESPONSE_TIME.csv">
       <metric href="librede:metrics#RESPONSE_TIME"/>
       <unit href="librede:units#SECONDS"/>
       <interval>
@@ -22,7 +22,7 @@
       </interval>
       <mappings entity="//@workloadDescription/@services.0"/>
     </observations>
-    <observations xsi:type="librede:FileTraceConfiguration" dataSource="//@input/@dataSources.0" file="C:\Users\Johannes\workspaces\Librede\Example\experiment1_WC1_RESPONSE_TIME.csv">
+    <observations xsi:type="librede:FileTraceConfiguration" dataSource="//@input/@dataSources.0" file="/Users/santoshpremiadhikari/Desktop/projects/librede/librede_workspace/data/experiment1_WC1_RESPONSE_TIME.csv">
       <metric href="librede:metrics#RESPONSE_TIME"/>
       <unit href="librede:units#SECONDS"/>
       <interval>
@@ -30,7 +30,7 @@
       </interval>
       <mappings entity="//@workloadDescription/@services.1"/>
     </observations>
-    <observations xsi:type="librede:FileTraceConfiguration" dataSource="//@input/@dataSources.0" file="C:\Users\Johannes\workspaces\Librede\Example\experiment1_WC2_RESPONSE_TIME.csv">
+    <observations xsi:type="librede:FileTraceConfiguration" dataSource="//@input/@dataSources.0" file="/Users/santoshpremiadhikari/Desktop/projects/librede/librede_workspace/data/experiment1_WC2_RESPONSE_TIME.csv">
       <metric href="librede:metrics#RESPONSE_TIME"/>
       <unit href="librede:units#SECONDS"/>
       <interval>
@@ -38,7 +38,7 @@
       </interval>
       <mappings entity="//@workloadDescription/@services.2"/>
     </observations>
-    <observations xsi:type="librede:FileTraceConfiguration" aggregation="AVERAGE" dataSource="//@input/@dataSources.0" file="C:\Users\Johannes\workspaces\Librede\Example\host1_CPU_UTILIZATION.csv">
+    <observations xsi:type="librede:FileTraceConfiguration" aggregation="AVERAGE" dataSource="//@input/@dataSources.0" file="/Users/santoshpremiadhikari/Desktop/projects/librede/librede_workspace/data/host1_CPU_UTILIZATION.csv">
       <metric href="librede:metrics#UTILIZATION"/>
       <unit href="librede:units#NONE"/>
       <interval value="30.0">
@@ -66,17 +66,17 @@
     <startTimestamp value="1.37008755E9">
       <unit href="librede:units#SECONDS"/>
     </startTimestamp>
-    <endTimestamp value="1.37009094E9">
+    <endTimestamp value="1.370090939E9">
       <unit href="librede:units#SECONDS"/>
     </endTimestamp>
   </estimation>
   <output>
     <exporters name="CSV" type="tools.descartes.librede.export.csv.CsvExporter">
-      <parameters name="OutputDirectory" value="C:\Users\Johannes\Desktop\LibredeExamples"/>
+      <parameters name="OutputDirectory" value="/Users/santoshpremiadhikari/Desktop/projects/librede/librede_workspace/results"/>
       <parameters name="FileName" value="estimates"/>
     </exporters>
   </output>
-  <validation validationFolds="5" validateEstimates="true">
+  <validation validationFolds="3" validateEstimates="true">
     <validators type="tools.descartes.librede.validation.AbsoluteUtilizationValidator"/>
     <validators type="tools.descartes.librede.validation.ResponseTimeValidator"/>
   </validation>

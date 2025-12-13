@@ -25,18 +25,3 @@ location "http://download.eclipse.org/tools/orbit/downloads/drops/R2013082706493
 	org.kohsuke.args4j
 	org.apache.log4j
 }
-
-location "https://se4.informatik.uni-wuerzburg.de/thirdparty/repository/" {
-	org.fest.util
-	org.fest.assertions.core
-	edu.oswego.cs.dl.util.concurrent
-	cern.colt
-	org.apache.commons.math3
-	com.sun.jna
-	org.jfreechart.core
-	org.jfreechart.jcommon
-}
-
-location "https://se4.informatik.uni-wuerzburg.de/dml/downloads/snapshot/" {
-	tools.descartes.dml.mm.feature.feature.group lazy
-}

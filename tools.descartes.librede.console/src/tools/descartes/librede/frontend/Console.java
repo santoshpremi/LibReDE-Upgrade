@@ -48,12 +48,14 @@ import tools.descartes.librede.configuration.ConfigurationPackage;
 import tools.descartes.librede.configuration.LibredeConfiguration;
 import tools.descartes.librede.ipopt.java.IpoptLibrary;
 import tools.descartes.librede.nnls.NNLSLibrary;
+import tools.descartes.librede.registry.Registry;
 
 public class Console {
 
 	private static final Logger log = Logger.getLogger(Console.class);
 
-	@Option(name = "--configuration", required = true, aliases = { "-c" }, usage = "Path to a configuration file (*.librede)")
+	@Option(name = "--configuration", required = true, aliases = {
+			"-c" }, usage = "Path to a configuration file (*.librede)")
 	private File configurationFile;
 
 	private Path currentPath;
@@ -71,15 +73,46 @@ public class Console {
 			currentPath = Paths.get("").toAbsolutePath();
 
 			parser.parseArgument(args);
-			
+
 			Librede.initLogging();
 			Librede.init();
-			IpoptLibrary.init();
-			NNLSLibrary.init();
-			BayesLibrary.init();
-			
+
+			// Set up JNA search paths for native libraries before initializing them
+			// This is needed for standalone mode (OSGi handles this automatically)
+			setupNativeLibraryPaths();
+
+			// Initialize native libraries - these are optional and may fail on some
+			// platforms
+			// (e.g., ARM64 Mac if native libraries aren't available)
+			try {
+				IpoptLibrary.init();
+			} catch (UnsatisfiedLinkError | NoClassDefFoundError e) {
+				log.warn("Could not initialize IPOPT library. Approaches requiring IPOPT will be unavailable: "
+						+ e.getMessage());
+			} catch (Exception e) {
+				log.warn("Could not initialize IPOPT library. Approaches requiring IPOPT will be unavailable.", e);
+			}
+
+			try {
+				NNLSLibrary.init();
+			} catch (UnsatisfiedLinkError | NoClassDefFoundError e) {
+				log.warn("Could not initialize NNLS library. Approaches requiring NNLS will be unavailable: "
+						+ e.getMessage());
+			} catch (Exception e) {
+				log.warn("Could not initialize NNLS library. Approaches requiring NNLS will be unavailable.", e);
+			}
+
+			try {
+				BayesLibrary.init();
+			} catch (UnsatisfiedLinkError | NoClassDefFoundError e) {
+				log.warn("Could not initialize Bayes++ library. Approaches requiring Bayes++ will be unavailable: "
+						+ e.getMessage());
+			} catch (Exception e) {
+				log.warn("Could not initialize Bayes++ library. Approaches requiring Bayes++ will be unavailable.", e);
+			}
+
 			LibredeConfiguration config = loadConfiguration(configurationFile);
-			
+
 			Librede.execute(config);
 		} catch (CmdLineException ex) {
 			System.err.println(ex.getMessage());
@@ -88,19 +121,35 @@ public class Console {
 			log.error("Error executing resource demand estimation.", ex);
 		}
 	}
-	
+
 	private LibredeConfiguration loadConfiguration(File path) {
-		ResourceSet resourceSet = new ResourceSetImpl();
-		
-		resourceSet.getResourceFactoryRegistry().getExtensionToFactoryMap().put(
-			    Resource.Factory.Registry.DEFAULT_EXTENSION, new XMIResourceFactoryImpl());
-		
-		ConfigurationPackage pack = ConfigurationPackage.eINSTANCE;
+		// Use Librede.loadConfiguration which properly resolves proxies
+		return Librede.loadConfiguration(Paths.get(path.getAbsolutePath()));
+	}
 
-		URI fileURI = URI.createFileURI(path.getAbsolutePath());
-
-		Resource resource = resourceSet.getResource(fileURI, true);
-				
-		return (LibredeConfiguration) resource.getContents().get(0);
+	/**
+	 * Set up JNA search paths for native libraries in standalone mode.
+	 * This mimics what OSGi BundleActivators do, but works for standalone
+	 * execution.
+	 * Note: We rely on the -Djna.library.path system property set by
+	 * librede.sh/librede.bat
+	 * rather than calling NativeLibrary.addSearchPath() to avoid initializing JNA's
+	 * native library (jnidispatch) which may be the wrong architecture.
+	 */
+	private void setupNativeLibraryPaths() {
+		// The shell script already sets -Djna.library.path, so JNA should find the
+		// libraries
+		// We just verify the path exists and log it for debugging
+		String jnaLibraryPath = System.getProperty("jna.library.path");
+		if (jnaLibraryPath != null && !jnaLibraryPath.isEmpty()) {
+			File libPath = new File(jnaLibraryPath);
+			if (libPath.exists() && libPath.isDirectory()) {
+				log.debug("JNA library path set to: " + jnaLibraryPath);
+			} else {
+				log.debug("JNA library path specified but directory does not exist: " + jnaLibraryPath);
+			}
+		} else {
+			log.debug("JNA library path not set via system property - libraries may not be found");
+		}
 	}
 }

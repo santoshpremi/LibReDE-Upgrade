@@ -1,0 +1,3 @@
+# This directory is ready for libBayesPlusPlus.dylib
+# The library cannot be built without the BayesFilter C++ library
+# See README.md for instructions

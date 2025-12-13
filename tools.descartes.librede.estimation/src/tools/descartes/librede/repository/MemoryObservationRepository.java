@@ -343,7 +343,15 @@ public class MemoryObservationRepository implements IMonitoringRepository {
 	}
 
 	public <D extends Dimension> void insert(Metric<D> m, Unit<D> unit, ModelEntity entity, TimeSeries observations) {
-		this.setData(m, unit, entity, UnitConverter.convertTo(observations, unit, m.getDimension().getBaseUnit()),
+		if (m == null) {
+			throw new IllegalStateException("Metric is null. Ensure metrics are properly resolved from configuration.");
+		}
+		D dimension = m.getDimension();
+		if (dimension == null) {
+			throw new IllegalStateException("Metric " + (m.getId() != null ? m.getId() : "unknown")
+					+ " has null dimension. Ensure metrics are properly resolved from configuration.");
+		}
+		this.setData(m, unit, entity, UnitConverter.convertTo(observations, unit, dimension.getBaseUnit()),
 				Aggregation.NONE, ZERO_SECONDS);
 	}
 
@@ -586,17 +594,17 @@ public class MemoryObservationRepository implements IMonitoringRepository {
 
 	@SuppressWarnings("unchecked")
 	private <D extends Dimension> DataEntry<D> getEntry(DataKey<D> key) {
-//		for (java.util.Map.Entry<DataKey<?>, DataEntry<?>> e : data.entrySet()) {
-//			if (e.getValue().data == null) {
-//				System.out.println(e);
-//				System.out.println(e.getKey().aggregation);
-//				System.out.println(e.getKey().entity);
-//				System.out.println(e.getKey().metric);
-//				System.out.println("Is null");
-//			} else {
-//				System.out.println("Kein problem");
-//			}
-//		}
+		// for (java.util.Map.Entry<DataKey<?>, DataEntry<?>> e : data.entrySet()) {
+		// if (e.getValue().data == null) {
+		// System.out.println(e);
+		// System.out.println(e.getKey().aggregation);
+		// System.out.println(e.getKey().entity);
+		// System.out.println(e.getKey().metric);
+		// System.out.println("Is null");
+		// } else {
+		// System.out.println("Kein problem");
+		// }
+		// }
 		return (DataEntry<D>) data.get(key);
 	}
 

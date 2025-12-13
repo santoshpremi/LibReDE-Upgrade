@@ -2,6 +2,11 @@
 <?pde?>
 <!-- generated with https://github.com/mbarbero/fr.obeo.releng.targetplatform -->
 <target name="Librede Update Site" sequenceNumber="1539777554">
+  <environment>
+    <os>macosx</os>
+    <ws>cocoa</ws>
+    <arch>x86_64</arch>
+  </environment>
   <locations>
     <location includeMode="slicer" includeAllPlatforms="false" includeSource="false" includeConfigurePhase="false" type="InstallableUnit">
       <unit id="org.eclipse.sdk.feature.group" version="4.6.3.v20170301-0400"/>
@@ -29,6 +34,11 @@
       <unit id="org.apache.log4j" version="1.2.15.v201012070815"/>
       <repository location="http://download.eclipse.org/tools/orbit/downloads/drops/R20130827064939/repository/"/>
     </location>
+    <!-- Dependencies from unreachable repository - need to be resolved manually or from Maven Central -->
+    <!-- cern.colt, org.apache.commons.math3, com.sun.jna -->
+    <!-- These will need to be added as Maven dependencies or manually installed -->
+    <!-- Unreachable repositories removed -->
+    <!--
     <location includeMode="slicer" includeAllPlatforms="false" includeSource="false" includeConfigurePhase="false" type="InstallableUnit">
       <unit id="org.fest.util" version="1.2.5.v02"/>
       <unit id="org.fest.assertions.core" version="2.0.0.M10-v02"/>
@@ -44,5 +54,6 @@
       <unit id="tools.descartes.dml.mm.feature.feature.group" version="0.0.0"/>
       <repository location="https://se4.informatik.uni-wuerzburg.de/dml/downloads/snapshot/"/>
     </location>
+    -->
   </locations>
 </target>

@@ -3,7 +3,7 @@ Bundle-ManifestVersion: 2
 Bundle-Name: Testutil
 Bundle-SymbolicName: tools.descartes.librede.linalg.testutil
 Bundle-Version: 1.1.0.qualifier
-Bundle-RequiredExecutionEnvironment: JavaSE-1.7
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Export-Package: tools.descartes.librede.linalg.testutil
 Import-Package: org.fest.assertions.api,
  org.fest.assertions.data,

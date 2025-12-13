@@ -7,7 +7,7 @@ Bundle-ClassPath: .
 Bundle-Activator: tools.descartes.librede.configuration.presentation.LibredeEditorPlugin$Implementation
 Bundle-Vendor: %providerName
 Bundle-Localization: plugin
-Bundle-RequiredExecutionEnvironment: JavaSE-1.7
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Export-Package: tools.descartes.librede.configuration.presentation
 Require-Bundle: org.eclipse.core.runtime,
  org.eclipse.core.resources;visibility:=reexport,
@@ -28,7 +28,6 @@ Import-Package: org.apache.log4j,
  tools.descartes.librede.algorithm,
  tools.descartes.librede.approach,
  tools.descartes.librede.bayesplusplus,
- tools.descartes.librede.connector.dml;resolution:=optional,
  tools.descartes.librede.datasource,
  tools.descartes.librede.export,
  tools.descartes.librede.ipopt.java,

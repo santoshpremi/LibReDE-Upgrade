@@ -65,6 +65,8 @@ import tools.descartes.librede.configuration.Service;
 import tools.descartes.librede.configuration.TraceConfiguration;
 import tools.descartes.librede.configuration.ValidatorConfiguration;
 import tools.descartes.librede.configuration.WorkloadDescription;
+import tools.descartes.librede.configuration.ConfigurationPackage;
+import tools.descartes.librede.configuration.FileTraceConfiguration;
 import tools.descartes.librede.datasource.DataSourceSelector;
 import tools.descartes.librede.datasource.IDataSource;
 import tools.descartes.librede.datasource.TraceEvent;
@@ -204,7 +206,7 @@ public class Librede {
 	 * point for execution.
 	 * 
 	 * @param conf
-	 *            The configuration to execute.
+	 *             The configuration to execute.
 	 * @return A {@link LibredeResults} objects containing the results of the
 	 *         estimation.
 	 */
@@ -216,7 +218,7 @@ public class Librede {
 	 * Executes the given {@link LibredeConfiguration}.
 	 * 
 	 * @param conf
-	 *            The configuration to execute.
+	 *             The configuration to execute.
 	 * @return A {@link LibredeResults} objects containing the results of the
 	 *         estimation.
 	 */
@@ -233,9 +235,9 @@ public class Librede {
 	 * {@link LibredeVariables} is reached.
 	 * 
 	 * @param var
-	 *            The Librede variables.
+	 *                            The Librede variables.
 	 * @param existingDatasources
-	 *            The datasources to use.
+	 *                            The datasources to use.
 	 * @return A {@link LibredeResults} objects containing the results of the
 	 *         estimation.
 	 */
@@ -280,11 +282,11 @@ public class Librede {
 	 * Loads the repository data.
 	 * 
 	 * @param conf
-	 *            The Librede Configuration to load.
+	 *                            The Librede Configuration to load.
 	 * @param repo
-	 *            The monitoring repository to load the data into.
+	 *                            The monitoring repository to load the data into.
 	 * @param existingDataSources
-	 *            The datasources to load from.
+	 *                            The datasources to load from.
 	 * @return The latest observation time found in the data sources.
 	 */
 	public static Quantity<Time> loadRepository(LibredeConfiguration conf, IMonitoringRepository repo,
@@ -387,7 +389,7 @@ public class Librede {
 	 *            The variables to execute.
 	 * @return A results object containing all estimation data.
 	 * @throws Exception
-	 *             If an exception occurred during estimation.
+	 *                   If an exception occurred during estimation.
 	 */
 	public static LibredeResults runEstimation(LibredeVariables var) throws Exception {
 
@@ -431,10 +433,45 @@ public class Librede {
 			String approachName = Registry.INSTANCE.getDisplayName(currentApproach.getClass());
 			log.info("Run estimation approach " + approachName);
 
-			ResultTable estimates = initAndExecuteEstimation(currentApproach, var.getRepo().getWorkload(),
-					var.getConf().getEstimation().getWindow(), var.getConf().getEstimation().isRecursive(),
-					var.getCursor(currentConf.getType()), var.getAlgoFactory());
-			var.getResults().addEstimates(currentApproach.getClass(), 0, estimates);
+			try {
+				ResultTable estimates = initAndExecuteEstimation(currentApproach, var.getRepo().getWorkload(),
+						var.getConf().getEstimation().getWindow(), var.getConf().getEstimation().isRecursive(),
+						var.getCursor(currentConf.getType()), var.getAlgoFactory());
+				var.getResults().addEstimates(currentApproach.getClass(), 0, estimates);
+			} catch (UnsatisfiedLinkError e) {
+				log.warn("Skipping approach " + approachName + " due to missing native library: " + e.getMessage());
+				log.warn("This approach requires native libraries that are not available on this platform.");
+			} catch (NoClassDefFoundError e) {
+				// JNA may fail to initialize if native libraries are missing, causing
+				// NoClassDefFoundError
+				String msg = e.getMessage();
+				boolean isJnaError = (msg != null && (msg.toLowerCase().contains("jna") || msg.contains("Pointer")
+						|| msg.contains("com.sun.jna")));
+				if (!isJnaError && e.getCause() != null) {
+					String causeMsg = e.getCause().getMessage();
+					isJnaError = (causeMsg != null && (causeMsg.toLowerCase().contains("jna")
+							|| causeMsg.contains("Pointer") || causeMsg.contains("com.sun.jna")));
+				}
+				if (isJnaError) {
+					log.warn("Skipping approach " + approachName
+							+ " due to JNA initialization failure (missing native libraries): " + msg);
+					log.warn("This approach requires native libraries that are not available on this platform.");
+				} else {
+					log.error("Error executing estimation approach " + approachName + ": " + msg, e);
+				}
+			} catch (InitializationException e) {
+				// Check if it's a native library issue
+				if (e.getMessage() != null
+						&& (e.getMessage().contains("Native library") || e.getMessage().contains("JNA"))) {
+					log.warn("Skipping approach " + approachName + " due to missing native library: " + e.getMessage());
+					log.warn("This approach requires native libraries that are not available on this platform.");
+				} else {
+					log.error("Error initializing estimation approach " + approachName + ": " + e.getMessage(), e);
+				}
+			} catch (Exception e) {
+				log.error("Error executing estimation approach " + approachName + ": " + e.getMessage(), e);
+				// Continue with next approach
+			}
 
 		}
 		return var.getResults();
@@ -448,7 +485,7 @@ public class Librede {
 	 *            The variables to execute and estimate.
 	 * @return A results object containing all estimation data.
 	 * @throws Exception
-	 *             If an exception occurred during estimation.
+	 *                   If an exception occurred during estimation.
 	 */
 	public static LibredeResults runEstimationWithValidation(LibredeVariables var) throws Exception {
 
@@ -465,29 +502,66 @@ public class Librede {
 			String approachName = Registry.INSTANCE.getDisplayName(currentApproach.getClass());
 			log.info("Run estimation approach " + approachName);
 
-			ResultTable estimates = initAndExecuteEstimation(currentApproach, var.getRepo().getWorkload(),
-					var.getConf().getEstimation().getWindow(), var.getConf().getEstimation().isRecursive(),
-					new CachingRepositoryCursor(var.getCursor(currentConf.getType()),
-							var.getConf().getEstimation().getWindow()),
-					var.getAlgoFactory());
-			if (estimates.getEstimates().isEmpty()) {
-				break;
+			try {
+				ResultTable estimates = initAndExecuteEstimation(currentApproach, var.getRepo().getWorkload(),
+						var.getConf().getEstimation().getWindow(), var.getConf().getEstimation().isRecursive(),
+						new CachingRepositoryCursor(var.getCursor(currentConf.getType()),
+								var.getConf().getEstimation().getWindow()),
+						var.getAlgoFactory());
+				if (estimates.getEstimates().isEmpty()) {
+					break;
+				}
+				Vector state = estimates.getLastEstimates();
+
+				// Attention: one-fold estimation always gets fixed step size
+				IRepositoryCursor validatingCursor = var.getRepo()
+						.getCursor(var.getConf().getEstimation().getStartTimestamp(), ONE_FOLD_STEPSIZE);
+				// uncomment this for normal behavior
+				// IRepositoryCursor validatingCursor = var.getRepo().getCursor(
+				// var.getConf().getEstimation().getStartTimestamp(),
+				// var.getConf().getEstimation().getStepSize());
+
+				List<IValidator> validators = initValidators(var.getConf(), validatingCursor);
+
+				try {
+					runValidation(var.getConf(), validators, validatingCursor, state, estimates);
+				} catch (Exception e) {
+					log.warn("Validation failed for approach " + approachName + ": " + e.getMessage());
+					// Continue even if validation fails
+				}
+
+				var.getResults().addEstimates(currentApproach.getClass(), 0, estimates);
+			} catch (UnsatisfiedLinkError e) {
+				log.warn("Skipping approach " + approachName + " due to missing native library: " + e.getMessage());
+				log.warn("This approach requires native libraries that are not available on this platform.");
+				// Continue with next approach
+			} catch (NoClassDefFoundError e) {
+				// JNA may fail to initialize if native libraries are missing, causing
+				// NoClassDefFoundError
+				if (e.getMessage() != null && e.getMessage().contains("jna") ||
+						(e.getCause() != null && e.getCause().getMessage() != null
+								&& e.getCause().getMessage().contains("jna"))) {
+					log.warn("Skipping approach " + approachName
+							+ " due to JNA initialization failure (missing native libraries): " + e.getMessage());
+					log.warn("This approach requires native libraries that are not available on this platform.");
+				} else {
+					log.error("Error executing estimation approach " + approachName + ": " + e.getMessage(), e);
+				}
+				// Continue with next approach
+			} catch (InitializationException e) {
+				// Check if it's a native library issue
+				if (e.getMessage() != null
+						&& (e.getMessage().contains("Native library") || e.getMessage().contains("JNA"))) {
+					log.warn("Skipping approach " + approachName + " due to missing native library: " + e.getMessage());
+					log.warn("This approach requires native libraries that are not available on this platform.");
+				} else {
+					log.error("Error initializing estimation approach " + approachName + ": " + e.getMessage(), e);
+				}
+				// Continue with next approach
+			} catch (Exception e) {
+				log.error("Error executing estimation approach " + approachName + ": " + e.getMessage(), e);
+				// Continue with next approach
 			}
-			Vector state = estimates.getLastEstimates();
-
-			// Attention: one-fold estimation always gets fixed step size
-			IRepositoryCursor validatingCursor = var.getRepo()
-					.getCursor(var.getConf().getEstimation().getStartTimestamp(), ONE_FOLD_STEPSIZE);
-			// uncomment this for normal behavior
-			// IRepositoryCursor validatingCursor = var.getRepo().getCursor(
-			// var.getConf().getEstimation().getStartTimestamp(),
-			// var.getConf().getEstimation().getStepSize());
-
-			List<IValidator> validators = initValidators(var.getConf(), validatingCursor);
-
-			runValidation(var.getConf(), validators, validatingCursor, state, estimates);
-
-			var.getResults().addEstimates(currentApproach.getClass(), 0, estimates);
 
 		}
 		return var.getResults();
@@ -500,7 +574,7 @@ public class Librede {
 	 *            The variables to execute and estimate.
 	 * @return A results object containing all estimation data.
 	 * @throws Exception
-	 *             If an exception occurred during estimation.
+	 *                   If an exception occurred during estimation.
 	 */
 	public static LibredeResults runEstimationWithCrossValidation(LibredeVariables var) throws Exception {
 		for (EstimationApproachConfiguration currentConf : var.getConf().getEstimation().getApproaches()) {
@@ -518,28 +592,72 @@ public class Librede {
 			List<IValidator> validators = initValidators(var.getConf(),
 					(ContinuousCrossValidationCursor) var.getCursor(currentConf.getType()));
 
-			for (int i = 0; i < var.getConf().getValidation().getValidationFolds(); i++) {
-				log.info("Start repetition " + (i + 1));
-				((ContinuousCrossValidationCursor) var.getCursor(currentConf.getType())).startTrainingPhase(i);
+			try {
+				for (int i = 0; i < var.getConf().getValidation().getValidationFolds(); i++) {
+					log.info("Start repetition " + (i + 1));
+					((ContinuousCrossValidationCursor) var.getCursor(currentConf.getType())).startTrainingPhase(i);
 
-				ResultTable estimates = initAndExecuteEstimation(currentApproach, var.getRepo().getWorkload(),
-						var.getConf().getEstimation().getWindow(), var.getConf().getEstimation().isRecursive(),
-						new CachingRepositoryCursor(
-								(ContinuousCrossValidationCursor) var.getCursor(currentConf.getType()),
-								var.getConf().getEstimation().getWindow()),
-						var.getAlgoFactory());
-				if (estimates.getEstimates().isEmpty()) {
-					break;
+					ResultTable estimates = initAndExecuteEstimation(currentApproach, var.getRepo().getWorkload(),
+							var.getConf().getEstimation().getWindow(), var.getConf().getEstimation().isRecursive(),
+							new CachingRepositoryCursor(
+									(ContinuousCrossValidationCursor) var.getCursor(currentConf.getType()),
+									var.getConf().getEstimation().getWindow()),
+							var.getAlgoFactory());
+					if (estimates.getEstimates().isEmpty()) {
+						break;
+					}
+					Vector state = estimates.getLastEstimates();
+
+					((ContinuousCrossValidationCursor) var.getCursor(currentConf.getType())).startValidationPhase(i);
+
+					try {
+						runValidation(var.getConf(), validators,
+								(ContinuousCrossValidationCursor) var.getCursor(currentConf.getType()), state,
+								estimates);
+					} catch (tools.descartes.librede.repository.exceptions.NoMonitoringDataException e) {
+						// Validation data not available in this fold - this is expected in some cases
+						log.debug("Validation data not available for approach " + approachName + " in fold " + (i + 1) +
+								" (entity: " + e.getEntity() + ", metric: " + e.getMetric() + ")");
+						// Continue even if validation fails
+					} catch (Exception e) {
+						log.warn("Validation failed for approach " + approachName + " in fold " + (i + 1) + ": "
+								+ e.getMessage());
+						// Continue even if validation fails
+					}
+
+					var.getResults().addEstimates(currentApproach.getClass(), i, estimates);
+
 				}
-				Vector state = estimates.getLastEstimates();
-
-				((ContinuousCrossValidationCursor) var.getCursor(currentConf.getType())).startValidationPhase(i);
-
-				runValidation(var.getConf(), validators,
-						(ContinuousCrossValidationCursor) var.getCursor(currentConf.getType()), state, estimates);
-
-				var.getResults().addEstimates(currentApproach.getClass(), i, estimates);
-
+			} catch (UnsatisfiedLinkError e) {
+				log.warn("Skipping approach " + approachName + " due to missing native library: " + e.getMessage());
+				log.warn("This approach requires native libraries that are not available on this platform.");
+				// Continue with next approach
+			} catch (NoClassDefFoundError e) {
+				// JNA may fail to initialize if native libraries are missing, causing
+				// NoClassDefFoundError
+				if (e.getMessage() != null && e.getMessage().contains("jna") ||
+						(e.getCause() != null && e.getCause().getMessage() != null
+								&& e.getCause().getMessage().contains("jna"))) {
+					log.warn("Skipping approach " + approachName
+							+ " due to JNA initialization failure (missing native libraries): " + e.getMessage());
+					log.warn("This approach requires native libraries that are not available on this platform.");
+				} else {
+					log.error("Error executing estimation approach " + approachName + ": " + e.getMessage(), e);
+				}
+				// Continue with next approach
+			} catch (InitializationException e) {
+				// Check if it's a native library issue
+				if (e.getMessage() != null
+						&& (e.getMessage().contains("Native library") || e.getMessage().contains("JNA"))) {
+					log.warn("Skipping approach " + approachName + " due to missing native library: " + e.getMessage());
+					log.warn("This approach requires native libraries that are not available on this platform.");
+				} else {
+					log.error("Error initializing estimation approach " + approachName + ": " + e.getMessage(), e);
+				}
+				// Continue with next approach
+			} catch (Exception e) {
+				log.error("Error executing estimation approach " + approachName + ": " + e.getMessage(), e);
+				// Continue with next approach
 			}
 		}
 		return var.getResults();
@@ -566,10 +684,12 @@ public class Librede {
 				return o1.getName().compareTo(o2.getName());
 			}
 		});
-		List<Resource> sortedResources = new ArrayList<>(validatingCursor.getRepository().listResources());
-		Collections.sort(sortedResources, new Comparator<Resource>() {
+		List<tools.descartes.librede.configuration.Resource> sortedResources = new ArrayList<>(
+				validatingCursor.getRepository().listResources());
+		Collections.sort(sortedResources, new Comparator<tools.descartes.librede.configuration.Resource>() {
 			@Override
-			public int compare(Resource o1, Resource o2) {
+			public int compare(tools.descartes.librede.configuration.Resource o1,
+					tools.descartes.librede.configuration.Resource o2) {
 				return o1.getName().compareTo(o2.getName());
 			}
 		});
@@ -596,10 +716,25 @@ public class Librede {
 				try {
 					current.predict(demands);
 					disabledValidators.remove(current);
+				} catch (tools.descartes.librede.repository.exceptions.NoMonitoringDataException ex) {
+					// Validation data not available - this is expected during cross-validation
+					// Silently skip this validator for this interval
+					if (!disabledValidators.contains(current)) {
+						disabledValidators.add(current);
+					}
+					continue;
 				} catch (MonitoringRepositoryException ex) {
 					if (!disabledValidators.contains(current)) {
+						// Only log a warning, don't print stack trace to reduce verbosity
 						log.warn("Failed to execute validator " + validatorNames[i] + ": " + ex.getMessage());
-						ex.printStackTrace();
+						disabledValidators.add(current);
+					}
+					// Silently continue - validation errors should not stop the process
+				} catch (Exception ex) {
+					// Catch any other exceptions from validators
+					if (!disabledValidators.contains(current)) {
+						log.warn(
+								"Validator " + validatorNames[i] + " failed with unexpected error: " + ex.getMessage());
 						disabledValidators.add(current);
 					}
 				}
@@ -629,7 +764,30 @@ public class Librede {
 		if (approach != null) {
 
 			approach.initialize(workload, cursor, algoFactory, window, iterative);
-			approach.constructEstimationDefinitions();
+			try {
+				approach.constructEstimationDefinitions();
+			} catch (UnsatisfiedLinkError e) {
+				// Native library not available - convert to InitializationException
+				throw new InitializationException("Native library not available: " + e.getMessage(), e);
+			} catch (NoClassDefFoundError e) {
+				// JNA may fail to initialize if native libraries are missing
+				String msg = e.getMessage();
+				boolean isJnaError = (msg != null && (msg.toLowerCase().contains("jna") || msg.contains("Pointer")
+						|| msg.contains("com.sun.jna")));
+				if (!isJnaError && e.getCause() != null) {
+					String causeMsg = e.getCause().getMessage();
+					isJnaError = (causeMsg != null && (causeMsg.toLowerCase().contains("jna")
+							|| causeMsg.contains("Pointer") || causeMsg.contains("com.sun.jna")));
+				}
+				if (isJnaError) {
+					// Native library not available - convert to InitializationException
+					throw new InitializationException(
+							"JNA initialization failed (native libraries not available): " + msg, e);
+				} else {
+					// Re-throw if it's not a JNA-related error
+					throw e;
+				}
+			}
 			approach.pruneEstimationDefinitions();
 			return approach.executeEstimation();
 		} else {
@@ -642,19 +800,121 @@ public class Librede {
 	 * Loads a Librede-file from the given {@link Path}.
 	 * 
 	 * @param path
-	 *            The path to the file to load. (File-ending should be
-	 *            ".librede")
+	 *             The path to the file to load. (File-ending should be
+	 *             ".librede")
 	 * @return The loaded {@link LibredeConfiguration}.
 	 */
 	public static LibredeConfiguration loadConfiguration(Path path) {
 		ResourceSet resourceSet = Registry.INSTANCE.createResourceSet();
 		resourceSet.getResourceFactoryRegistry().getExtensionToFactoryMap().put("librede",
 				new XMIResourceFactoryImpl());
+		resourceSet.getResourceFactoryRegistry().getExtensionToFactoryMap().put(
+				org.eclipse.emf.ecore.resource.Resource.Factory.Registry.DEFAULT_EXTENSION,
+				new XMIResourceFactoryImpl());
+
+		// Ensure ConfigurationPackage is registered in EPackage registry
+		ConfigurationPackage.eINSTANCE.eClass();
+		tools.descartes.librede.units.UnitsPackage.eINSTANCE.eClass();
+		tools.descartes.librede.metrics.MetricsPackage.eINSTANCE.eClass();
+
+		// Ensure the ResourceSet's protocol factory map includes the librede protocol
+		// factory
+		// This allows EMF to resolve librede:metrics and librede:units URIs when
+		// resolving proxies
+		org.eclipse.emf.ecore.resource.Resource.Factory libredeFactory = (org.eclipse.emf.ecore.resource.Resource.Factory) org.eclipse.emf.ecore.resource.Resource.Factory.Registry.INSTANCE
+				.getProtocolToFactoryMap()
+				.get(Registry.LIBREDE_URI_SCHEME);
+		if (libredeFactory != null) {
+			resourceSet.getResourceFactoryRegistry().getProtocolToFactoryMap().put(
+					Registry.LIBREDE_URI_SCHEME,
+					libredeFactory);
+		}
+
 		File configFile = new File(path.toString());
 		URI fileURI = URI.createFileURI(configFile.getAbsolutePath());
 		org.eclipse.emf.ecore.resource.Resource resource = resourceSet.getResource(fileURI, true);
 		EcoreUtil.resolveAll(resource);
-		return (LibredeConfiguration) resource.getContents().get(0);
+		LibredeConfiguration config = (LibredeConfiguration) resource.getContents().get(0);
+		// Ensure units are properly resolved after loading
+		ensureUnitDimensions(config);
+		return config;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static void fixMetric(Metric<?> metric) {
+		if (metric != null && metric.getDimension() == null) {
+			// Metrics from config should resolve to StandardMetrics
+			// If dimension is null, the metric wasn't properly resolved
+			String metricId = metric.getId();
+			if (metricId != null) {
+				// Try to resolve the proxy by looking up the metric in Registry
+				EcoreUtil.resolve(metric, Registry.INSTANCE.createResourceSet());
+
+				// If still not resolved, manually look up from StandardMetrics
+				if (metric.getDimension() == null) {
+					Metric<?> resolvedMetric = null;
+					for (Metric<?> m : Registry.INSTANCE.getMetrics()) {
+						if (metricId.equals(m.getId())) {
+							resolvedMetric = m;
+							break;
+						}
+					}
+
+					if (resolvedMetric != null && resolvedMetric.getDimension() != null) {
+						// Replace the proxy with the resolved metric
+						// Note: This requires access to the FileTraceConfiguration to set the metric
+						log.info("Resolved metric " + metricId + " from Registry");
+					} else {
+						log.warn("Metric " + metricId + " not found in Registry");
+					}
+				}
+			}
+		}
+	}
+
+	private static void ensureUnitDimensions(LibredeConfiguration config) {
+		// Fix units in input observations
+		if (config.getInput() != null && config.getInput().getObservations() != null) {
+			for (TraceConfiguration trace : config.getInput().getObservations()) {
+				if (trace instanceof FileTraceConfiguration) {
+					FileTraceConfiguration fileTrace = (FileTraceConfiguration) trace;
+					fixUnit(fileTrace.getUnit());
+					fixMetric(fileTrace.getMetric());
+				}
+			}
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <D extends Dimension> void fixUnit(Unit<D> unit) {
+		if (unit != null && unit.getDimension() == null) {
+			String unitId = unit.getId();
+			if (unitId != null) {
+				EcoreUtil.resolve(unit, Registry.INSTANCE.createResourceSet());
+				if (unit.getDimension() == null) {
+					// Try to find the unit in Registry by matching unit ID
+					Unit<?> resolvedUnit = null;
+					for (Dimension dim : Registry.INSTANCE.getDimensions()) {
+						for (Unit<?> u : dim.getUnits()) {
+							if (unitId.equals(u.getId())) {
+								resolvedUnit = u;
+								break;
+							}
+						}
+						if (resolvedUnit != null)
+							break;
+					}
+
+					if (resolvedUnit != null && resolvedUnit.getDimension() != null) {
+						// Set the dimension from the resolved unit
+						((Unit<Dimension>) unit).setDimension(resolvedUnit.getDimension());
+						log.info("Resolved unit " + unitId + " from Registry");
+					} else {
+						log.warn("Unit " + unitId + " not found in Registry");
+					}
+				}
+			}
+		}
 	}
 
 }

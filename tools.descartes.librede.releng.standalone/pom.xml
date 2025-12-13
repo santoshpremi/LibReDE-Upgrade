@@ -24,6 +24,7 @@
             					<ant antfile="build.xml">
               						<property name="librede.standalone.dir" value="${project.build.directory}/standalone"/>
 					                <property name="librede.plugin.jars.location" value="${project.build.directory}/repository/plugins"/>
+					                <property name="project.basedir" value="${project.basedir}"/>
             					</ant>
           					</target>
         				</configuration>

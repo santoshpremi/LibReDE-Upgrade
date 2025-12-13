@@ -4,7 +4,7 @@ Bundle-Name: DML Connector
 Bundle-SymbolicName: tools.descartes.librede.connector.dml
 Bundle-Version: 1.1.0.qualifier
 Bundle-Vendor: Descartes Research Group
-Bundle-RequiredExecutionEnvironment: JavaSE-1.7
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Import-Package: org.apache.log4j,
  org.eclipse.emf.cdo,
  org.eclipse.emf.common.util,

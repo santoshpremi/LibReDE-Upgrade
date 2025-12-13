@@ -1,5 +1,16 @@
+# Build artifacts
 target/
+*.obj
+**/build/*.obj
+
+# IDE files
 .settings/
+.metadata/
+.recommenders/
+.classpath
+.project
+
+# Eclipse workspace binaries (if Redeem directory exists, keep these entries)
 Redeem/Estimation Library/edu.kit.ipd.descartes.redeem.bayesplusplus.java.tests/bin/
 Redeem/Estimation Library/edu.kit.ipd.descartes.redeem.estimation.testutil/bin/
 Redeem/Redeem Core/edu.kit.ipd.descartes.redeem.backend.matlab/bin/
@@ -11,6 +22,17 @@ Redeem/Redeem Editor/edu.kit.ipd.descartes.redeem.model.edit/bin/
 Redeem/Redeem Editor/edu.kit.ipd.descartes.redeem.model.editor/bin/
 Redeem/Estimation Library/edu.kit.ipd.descartes.redeem.ipopt.java.tests/bin/
 Redeem/Estimation Library/edu.kit.ipd.descartes.redeem.nativehelper/bin/
-.metadata/
-.recommenders/
 tools.descartes.librede.estimation.testutil/bin/
+
+# User workspace
+librede_workspace/
+
+# macOS system files
+.DS_Store
+**/.DS_Store
+
+# Backup files
+**/*.backup
+
+# Log files
+**/*.log

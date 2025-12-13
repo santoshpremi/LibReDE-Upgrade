@@ -20,5 +20,5 @@ Import-Package: org.apache.commons.math3.stat.regression,
  tools.descartes.librede.repository,
  tools.descartes.librede.testutils,
  tools.descartes.librede.units
-Bundle-RequiredExecutionEnvironment: JavaSE-1.7
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Require-Bundle: org.junit

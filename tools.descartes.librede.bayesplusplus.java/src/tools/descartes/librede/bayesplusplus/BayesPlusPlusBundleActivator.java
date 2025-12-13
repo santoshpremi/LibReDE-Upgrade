@@ -39,30 +39,85 @@ import com.sun.jna.NativeLibrary;
 public class BayesPlusPlusBundleActivator implements BundleActivator {
 
 	@Override
-	public void start(BundleContext context) throws Exception {		
-		if (Platform.getOS().equals(Platform.OS_WIN32)) {
-			// Workaround: On windows the plugin contains all dependent libraries.
-			// However, java cannot find them automatically. Therefore we have to load
-			// them manually.
-			System.loadLibrary("libwinpthread-1");
-			if (Platform.getOSArch().equals(Platform.ARCH_X86)) {
-				System.loadLibrary("libgcc_s_dw2-1");
-			} else {
-				System.loadLibrary("libgcc_s_seh-1");
+	public void start(BundleContext context) throws Exception {
+		try {
+			// Add base location of plugin to the native library search path
+			// of JNA so that it can find the library (do this BEFORE loading)
+			// Handle macOS architecture mapping: Platform.getOSArch() may return different values
+			String osArch = Platform.getOSArch();
+			String os = Platform.getOS();
+			
+			// Map Eclipse Platform architecture names to directory names
+			// macOS ARM64: Platform may return "aarch64", "arm64", or other variants
+			if (Platform.OS_MACOSX.equals(os)) {
+				// Check for ARM64/Apple Silicon variants
+				if (osArch.equals("aarch64") || osArch.equals("arm64") || 
+				    osArch.toLowerCase().contains("arm") || osArch.toLowerCase().contains("aarch")) {
+					osArch = "aarch64"; // Use directory name
+				} else if (osArch.equals(Platform.ARCH_X86_64) || osArch.equals("x86_64") || osArch.equals("amd64")) {
+					osArch = "x86_64"; // Use directory name
+				}
 			}
-			System.loadLibrary("libstdc++-6");
+			
+			String libraryPath = "/os/" + os + "/" + osArch;
+			java.net.URL libraryUrl = context.getBundle().getEntry(libraryPath);
+			
+			if (libraryUrl == null) {
+				// Try fallback: check if aarch64 directory exists (for macOS ARM64)
+				if (Platform.OS_MACOSX.equals(os) && (osArch.contains("arm") || osArch.contains("aarch"))) {
+					libraryPath = "/os/" + os + "/aarch64";
+					libraryUrl = context.getBundle().getEntry(libraryPath);
+				}
+			}
+			
+			if (libraryUrl == null) {
+				throw new Exception("Native library directory not found: " + libraryPath + 
+					" (OS: " + os + ", Arch: " + Platform.getOSArch() + ")");
+			}
+			
+			String pluginBasePath = new File(FileLocator.toFileURL(libraryUrl).getFile()).getAbsolutePath();
+			NativeLibrary.addSearchPath("BayesPlusPlus", pluginBasePath);
+			
+			System.out.println("BayesPlusPlus: Native library path set to: " + pluginBasePath);
+
+			if (Platform.getOS().equals(Platform.OS_WIN32)) {
+				// Workaround: On windows the plugin contains all dependent libraries.
+				// However, java cannot find them automatically. Therefore we have to load
+				// them manually.
+				System.loadLibrary("libwinpthread-1");
+				if (Platform.getOSArch().equals(Platform.ARCH_X86)) {
+					System.loadLibrary("libgcc_s_dw2-1");
+				} else {
+					System.loadLibrary("libgcc_s_seh-1");
+				}
+				System.loadLibrary("libstdc++-6");
+			}
+			// Check that native library part is available
+			// Native libraries are optional - if not found, BayesPlusPlus features won't
+			// work but app will continue
+			System.loadLibrary("BayesPlusPlus");
+		} catch (UnsatisfiedLinkError e) {
+			// Native library not found - this is OK, BayesPlusPlus features will be
+			// unavailable
+			System.err.println(
+					"Warning: BayesPlusPlus native library not found. ExtendedKalmanFilter features will be unavailable.");
+			System.err.println("Error: " + e.getMessage());
+			System.err.println(
+					"Library should be at: os/" + Platform.getOS() + "/" + Platform.getOSArch() + "/libBayesPlusPlus." +
+							(Platform.getOS().equals(Platform.OS_WIN32) ? "dll"
+									: Platform.getOS().equals(Platform.OS_MACOSX) ? "dylib" : "so"));
+			System.err.println("Also tried: os/" + Platform.getOS() + "/aarch64/libBayesPlusPlus." +
+					(Platform.getOS().equals(Platform.OS_MACOSX) ? "dylib" : "so"));
+			e.printStackTrace();
+		} catch (Exception e) {
+			// Other errors loading library - log but don't fail bundle activation
+			System.err.println("Warning: Could not load BayesPlusPlus native library: " + e.getMessage());
+			e.printStackTrace();
 		}
-		// Check that native library part is available
-		System.loadLibrary("BayesPlusPlus");
-		
-		// Add base location of plugin to the native library search path
-		// of JNA so that it can find the library
-		String pluginBasePath = new File(FileLocator.toFileURL(context.getBundle().getEntry("/os/" + Platform.getOS() + "/" + Platform.getOSArch())).getFile()).getAbsolutePath();
-		NativeLibrary.addSearchPath("BayesPlusPlus", pluginBasePath);
 	}
 
 	@Override
-	public void stop(BundleContext context) throws Exception {		
+	public void stop(BundleContext context) throws Exception {
 	}
 
 }

@@ -5,12 +5,8 @@ Bundle-SymbolicName: tools.descartes.librede.ipopt.java
 Bundle-Version: 1.1.0.qualifier
 Bundle-Activator: tools.descartes.librede.ipopt.java.IpoptActivator
 Bundle-ActivationPolicy: lazy
-Bundle-RequiredExecutionEnvironment: JavaSE-1.7
-Import-Package: com.sun.jna,
- com.sun.jna.ptr,
- org.apache.commons.math3.analysis.differentiation;version="3.2.0",
- org.apache.log4j;version="1.2.15",
- tools.descartes.librede.algorithm,
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Import-Package: tools.descartes.librede.algorithm,
  tools.descartes.librede.configuration,
  tools.descartes.librede.exceptions,
  tools.descartes.librede.linalg,
@@ -24,5 +20,9 @@ Import-Package: com.sun.jna,
  tools.descartes.librede.registry,
  tools.descartes.librede.repository,
  tools.descartes.librede.units
-Require-Bundle: org.eclipse.core.runtime
+Require-Bundle: org.eclipse.core.runtime,
+ org.apache.log4j;bundle-version="1.2.15",
+ tools.descartes.librede.nativehelper;bundle-version="1.1.0",
+ tools.descartes.librede.estimation;bundle-version="1.1.0"
+Bundle-ClassPath: .
 Export-Package: tools.descartes.librede.ipopt.java

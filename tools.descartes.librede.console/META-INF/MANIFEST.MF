@@ -3,7 +3,7 @@ Bundle-ManifestVersion: 2
 Bundle-Name: Frontend
 Bundle-SymbolicName: tools.descartes.librede.console;singleton:=true
 Bundle-Version: 1.1.0.qualifier
-Bundle-RequiredExecutionEnvironment: JavaSE-1.7
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Require-Bundle: org.kohsuke.args4j;bundle-version="2.0.21",
  org.eclipse.equinox.app,
  tools.descartes.librede.estimation;bundle-version="1.0.0",
@@ -11,8 +11,9 @@ Require-Bundle: org.kohsuke.args4j;bundle-version="2.0.21",
  tools.descartes.librede.nnls.java;bundle-version="1.0.0",
  org.apache.log4j;bundle-version="1.2.15",
  tools.descartes.librede.bayesplusplus.java;bundle-version="1.0.0",
- tools.descartes.librede.ipopt.java;bundle-version="1.0.0",
- cern.colt;bundle-version="1.2.0"
+ tools.descartes.librede.ipopt.java;bundle-version="1.0.0"
+Bundle-ClassPath: lib/colt-1.2.0.jar,
+ .
 Export-Package: tools.descartes.librede.frontend
 Import-Package: org.eclipse.emf.common.util,
  org.eclipse.emf.ecore,

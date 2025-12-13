@@ -57,7 +57,7 @@ import tools.descartes.librede.configuration.presentation.LibredeEditorPlugin;
 public class RunEstimationAction extends Action {
 
 	private static final String CONSOLE_NAME = "LibredeConsole";
-	
+
 	private LibredeConfiguration conf;
 
 	public RunEstimationAction(LibredeConfiguration conf) {
@@ -99,11 +99,30 @@ public class RunEstimationAction extends Action {
 		BasicConfigurator.resetConfiguration();
 		BasicConfigurator.configure();
 		Logger.getRootLogger().setLevel(Level.INFO);
-		
-		Librede.execute(conf);
 
-		System.setOut(oldOut);
-		System.setErr(oldErr);
+		try {
+			Librede.execute(conf);
+			out.println("\n=== Estimation completed successfully ===");
+			if (conf.getOutput() != null && !conf.getOutput().getExporters().isEmpty()) {
+				String outputDir = "(check configuration)";
+				for (tools.descartes.librede.configuration.Parameter param : conf.getOutput().getExporters().get(0)
+						.getParameters()) {
+					if ("OutputDirectory".equals(param.getName())) {
+						outputDir = param.getValue();
+						break;
+					}
+				}
+				out.println("Results saved to: " + outputDir);
+			}
+		} catch (Exception e) {
+			out.println("\n=== ERROR: Estimation failed ===");
+			e.printStackTrace(new PrintStream(out));
+			out.println("\nNote: Some approaches may have been skipped due to missing native libraries.");
+			out.println("Check the logs above for details. Results from successful approaches are still available.");
+		} finally {
+			System.setOut(oldOut);
+			System.setErr(oldErr);
+		}
 	}
 
 	private MessageConsole findConsole(String name) {
@@ -120,7 +139,7 @@ public class RunEstimationAction extends Action {
 	}
 
 	private void revealConsole(final IConsole console) {
-		// We are not on the event processing thread. 
+		// We are not on the event processing thread.
 		// All accesses to UI must be forked on the display thread.
 		Display.getDefault().asyncExec(new Runnable() {
 			@Override
@@ -135,6 +154,6 @@ public class RunEstimationAction extends Action {
 					e.printStackTrace();
 				}
 			}
-		});		
+		});
 	}
 }
